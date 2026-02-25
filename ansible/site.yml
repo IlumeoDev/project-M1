@@ -1,0 +1,15 @@
+- name: Configure application servers
+  hosts: app_servers
+  become: true
+  roles:
+    - common
+    - app
+
+- name: Initialize database schema from first app server
+  hosts: app_servers
+  become: true
+  tasks:
+    - name: Run DB initialization only once
+      ansible.builtin.include_role:
+        name: db_init
+      run_once: true

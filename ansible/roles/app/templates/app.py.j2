@@ -1,0 +1,52 @@
+from flask import Flask, jsonify
+import os
+import psycopg2
+
+app = Flask(__name__)
+
+DB_HOST = os.getenv("POSTGRES_HOST")
+DB_PORT = int(os.getenv("POSTGRES_PORT", "5432"))
+DB_NAME = os.getenv("POSTGRES_DB")
+DB_USER = os.getenv("POSTGRES_USER")
+DB_PASSWORD = os.getenv("POSTGRES_PASSWORD")
+
+
+def db_probe():
+    try:
+        conn = psycopg2.connect(
+            host=DB_HOST,
+            port=DB_PORT,
+            dbname=DB_NAME,
+            user=DB_USER,
+            password=DB_PASSWORD,
+            connect_timeout=3,
+        )
+        cur = conn.cursor()
+        cur.execute("SELECT COUNT(*) FROM healthcheck;")
+        count = cur.fetchone()[0]
+        cur.close()
+        conn.close()
+        return True, count, "ok"
+    except Exception as exc:
+        return False, None, str(exc)
+
+
+@app.get("/")
+def index():
+    db_ok, row_count, message = db_probe()
+    return jsonify(
+        {
+            "app": "webapp",
+            "app_config": {
+                "db_host": DB_HOST,
+                "db_port": DB_PORT,
+                "db_name": DB_NAME,
+                "db_user": DB_USER,
+            },
+            "database": {
+                "reachable": db_ok,
+                "healthcheck_rows": row_count,
+                "message": message,
+            },
+        }
+    )

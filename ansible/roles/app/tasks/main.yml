@@ -1,0 +1,75 @@
+- name: Ensure application directories exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ app_user }}"
+    group: "{{ app_group }}"
+    mode: "0755"
+  loop:
+    - "{{ app_root }}"
+    - "{{ app_root }}/src"
+
+- name: Create Python virtual environment
+  ansible.builtin.command: "python3 -m venv {{ app_root }}/venv"
+  args:
+    creates: "{{ app_root }}/venv/bin/activate"
+
+- name: Install app Python dependencies
+  ansible.builtin.command: "{{ app_root }}/venv/bin/pip install --upgrade pip flask gunicorn psycopg2-binary"
+  changed_when: false
+
+- name: Deploy application code
+  ansible.builtin.template:
+    src: app.py.j2
+    dest: "{{ app_root }}/src/app.py"
+    owner: "{{ app_user }}"
+    group: "{{ app_group }}"
+    mode: "0644"
+
+- name: Deploy application environment variables
+  ansible.builtin.template:
+    src: app.env.j2
+    dest: "{{ app_root }}/.env"
+    owner: "{{ app_user }}"
+    group: "{{ app_group }}"
+    mode: "0600"
+
+- name: Deploy systemd service for app
+  ansible.builtin.template:
+    src: webapp.service.j2
+    dest: /etc/systemd/system/webapp.service
+    mode: "0644"
+
+- name: Deploy nginx reverse proxy config
+  ansible.builtin.template:
+    src: nginx-webapp.conf.j2
+    dest: /etc/nginx/sites-available/webapp
+    mode: "0644"
+
+- name: Enable webapp nginx site
+  ansible.builtin.file:
+    src: /etc/nginx/sites-available/webapp
+    dest: /etc/nginx/sites-enabled/webapp
+    state: link
+    force: true
+
+- name: Disable default nginx site
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+
+- name: Reload systemd daemon
+  ansible.builtin.systemd:
+    daemon_reload: true
+
+- name: Ensure webapp service is enabled and started
+  ansible.builtin.systemd:
+    name: webapp
+    state: restarted
+    enabled: true
+
+- name: Ensure nginx is enabled and started
+  ansible.builtin.service:
+    name: nginx
+    state: restarted
+    enabled: true

@@ -1,0 +1,15 @@
+[Unit]
+Description=Flask webapp service
+After=network.target
+
+[Service]
+Type=simple
+User={{ app_user }}
+Group={{ app_group }}
+WorkingDirectory={{ app_root }}/src
+EnvironmentFile={{ app_root }}/.env
+ExecStart={{ app_root }}/venv/bin/gunicorn --workers 2 --bind 127.0.0.1:{{ app_port }} app:app
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

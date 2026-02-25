@@ -1,0 +1,10 @@
+.terraform/
+terraform/.terraform/
+terraform/.terraform.lock.hcl
+terraform/terraform.tfstate
+terraform/terraform.tfstate.*
+terraform/crash.log
+terraform/terraform.tfvars
+ansible/inventory/hosts.ini
+ansible/group_vars/all/generated.yml
+*.retry

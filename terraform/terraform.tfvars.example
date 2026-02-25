@@ -1,0 +1,13 @@
+aws_region          = "eu-west-3"
+project_name        = "ansible-tf-demo"
+environment         = "lab"
+ssh_key_name        = "my-ec2-keypair" # Nom de la keypair AWS (pas un fichier .pub)
+ssh_public_key_path = "~/.ssh/msaillardpop.pub" # Optionnel: crée automatiquement la keypair AWS
+allowed_ssh_cidr    = "203.0.113.10/32"
+db_password         = "ChangeMeStrongPassword123!"
+
+# Optional overrides
+# app_instance_type   = "t3.micro"
+# app_instance_count  = 2
+# db_instance_class   = "db.t4g.micro"
+# db_engine_version   = "16.4" # Optionnel: laisser null pour auto-compatibilité régionale

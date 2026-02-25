@@ -1,0 +1,22 @@
+- name: Wait for database DNS to resolve
+  ansible.builtin.command: "getent hosts {{ postgres_db_host }}"
+  register: db_dns
+  retries: 20
+  delay: 6
+  until: db_dns.rc == 0
+  changed_when: false
+
+- name: Ensure healthcheck table exists in PostgreSQL
+  ansible.builtin.shell: |
+    PGPASSWORD='{{ postgres_db_password }}' psql \
+      -h '{{ postgres_db_host }}' \
+      -p '{{ postgres_db_port }}' \
+      -U '{{ postgres_db_user }}' \
+      -d '{{ postgres_db_name }}' \
+      -v ON_ERROR_STOP=1 \
+      -c "CREATE TABLE IF NOT EXISTS healthcheck (id SERIAL PRIMARY KEY, created_at TIMESTAMP NOT NULL DEFAULT NOW());"
+  register: db_init_result
+  retries: 10
+  delay: 10
+  until: db_init_result.rc == 0
+  changed_when: false
