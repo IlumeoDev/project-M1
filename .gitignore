@@ -6,5 +6,8 @@ terraform/terraform.tfstate.*
 terraform/crash.log
 terraform/terraform.tfvars
 ansible/inventory/hosts.ini
+ansible/group_vars/all.yml
 ansible/group_vars/all/generated.yml
+terraform/tfplan
+terraform/tfplan.*
 *.retry
